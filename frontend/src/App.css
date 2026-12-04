@@ -16,6 +16,14 @@ body {
   justify-content: center;
   align-items: center;
   padding: 20px;
+  background-image: linear-gradient(
+      rgba(15, 23, 42, 0.45),
+      rgba(15, 23, 42, 0.45)
+    ),
+    url("./assets/login-bg.avif");
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
 }
 
 .login-box {
