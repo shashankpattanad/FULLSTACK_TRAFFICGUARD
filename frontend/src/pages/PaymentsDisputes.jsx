@@ -10,6 +10,14 @@ function PaymentsDisputes() {
   const [payments, setPayments] = useState([]);
   const [disputes, setDisputes] = useState([]);
   const [paymentMethod, setPaymentMethod] = useState("UPI");
+  const [payingChallan, setPayingChallan] = useState(null);
+  const [paymentDetails, setPaymentDetails] = useState({
+    upiId: "",
+    cardNumber: "",
+    expiry: "",
+    cvv: "",
+    bankName: "State Bank of India (SBI)",
+  });
 
   const [disputeForm, setDisputeForm] = useState({
     challanId: "",
@@ -50,17 +58,20 @@ function PaymentsDisputes() {
     loadAll();
   }, []);
 
-  const handleSimulatePayment = async (challanId) => {
+  const handleSimulatePayment = async (e) => {
+    e.preventDefault();
+    if (!payingChallan) return;
     setError("");
     setMessage("");
     try {
       const res = await api.post("/payments/simulate", {
-        challanId,
+        challanId: payingChallan._id,
         paymentMethod,
       });
       setMessage(
-        `Simulated payment successful! Receipt ${res.data.receiptNumber} generated.`
+        `Simulated ${paymentMethod} payment successful! Receipt ${res.data.receiptNumber} generated.`
       );
+      setPayingChallan(null);
       await loadAll();
     } catch (err) {
       setError(err.response?.data?.message || "Payment simulation failed.");
@@ -214,9 +225,9 @@ function PaymentsDisputes() {
                           <button
                             type="button"
                             className="btn-small"
-                            onClick={() => handleSimulatePayment(c._id)}
+                            onClick={() => setPayingChallan(c)}
                           >
-                            Simulate Pay ₹{c.fineAmount}
+                            Pay ₹{c.fineAmount}
                           </button>
                         </td>
                       </tr>
@@ -419,6 +430,133 @@ function PaymentsDisputes() {
             </div>
           </div>
         </>
+      )}
+
+      {/* Simulated 4-Method Payment Modal */}
+      {payingChallan && (
+        <div className="modal-backdrop" onClick={() => setPayingChallan(null)}>
+          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+            <h3>Pay Fine — {payingChallan.challanId} (₹{payingChallan.fineAmount})</h3>
+            <p className="muted">
+              {payingChallan.vehicle?.registrationNumber} • {payingChallan.violationType}
+            </p>
+
+            <form onSubmit={handleSimulatePayment} className="stack-form">
+              <label>Payment Method</label>
+              <select
+                value={paymentMethod}
+                onChange={(e) => setPaymentMethod(e.target.value)}
+              >
+                <option value="UPI">UPI</option>
+                <option value="Debit Card">Debit Card</option>
+                <option value="Credit Card">Credit Card</option>
+                <option value="Net Banking">Net Banking</option>
+              </select>
+
+              {paymentMethod === "UPI" && (
+                <>
+                  <label>UPI ID</label>
+                  <input
+                    type="text"
+                    placeholder="e.g. rahul@upi"
+                    value={paymentDetails.upiId}
+                    onChange={(e) =>
+                      setPaymentDetails({ ...paymentDetails, upiId: e.target.value })
+                    }
+                    required
+                  />
+                </>
+              )}
+
+              {(paymentMethod === "Debit Card" || paymentMethod === "Credit Card") && (
+                <>
+                  <label>{paymentMethod} Number</label>
+                  <input
+                    type="text"
+                    placeholder="1234 5678 9012 3456"
+                    value={paymentDetails.cardNumber}
+                    onChange={(e) =>
+                      setPaymentDetails({
+                        ...paymentDetails,
+                        cardNumber: e.target.value,
+                      })
+                    }
+                    required
+                  />
+                  <div className="grid-2" style={{ gap: "10px", marginTop: "6px" }}>
+                    <div>
+                      <label>Expiry</label>
+                      <input
+                        type="text"
+                        placeholder="MM/YY"
+                        value={paymentDetails.expiry}
+                        onChange={(e) =>
+                          setPaymentDetails({
+                            ...paymentDetails,
+                            expiry: e.target.value,
+                          })
+                        }
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label>CVV</label>
+                      <input
+                        type="password"
+                        placeholder="123"
+                        maxLength={4}
+                        value={paymentDetails.cvv}
+                        onChange={(e) =>
+                          setPaymentDetails({
+                            ...paymentDetails,
+                            cvv: e.target.value,
+                          })
+                        }
+                        required
+                      />
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {paymentMethod === "Net Banking" && (
+                <>
+                  <label>Select Bank</label>
+                  <select
+                    value={paymentDetails.bankName}
+                    onChange={(e) =>
+                      setPaymentDetails({
+                        ...paymentDetails,
+                        bankName: e.target.value,
+                      })
+                    }
+                  >
+                    <option value="State Bank of India (SBI)">
+                      State Bank of India (SBI)
+                    </option>
+                    <option value="HDFC Bank">HDFC Bank</option>
+                    <option value="ICICI Bank">ICICI Bank</option>
+                    <option value="Axis Bank">Axis Bank</option>
+                    <option value="Canara Bank">Canara Bank</option>
+                  </select>
+                </>
+              )}
+
+              <div className="card-actions">
+                <button type="submit">
+                  Confirm Simulated Payment (₹{payingChallan.fineAmount})
+                </button>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={() => setPayingChallan(null)}
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
       )}
     </div>
   );
