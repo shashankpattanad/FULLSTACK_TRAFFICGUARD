@@ -51,19 +51,6 @@ function Login() {
     }
   };
 
-  const fillDemo = (demoRole) => {
-    setMode("login");
-    setRole(demoRole);
-    setError("");
-    if (demoRole === "admin") {
-      setEmail("admin@example.com");
-      setPassword("Admin@123");
-    } else {
-      setEmail("user@example.com");
-      setPassword("User@123");
-    }
-  };
-
   return (
     <div className="login-container">
       <div className="login-box">
@@ -167,30 +154,6 @@ function Login() {
                 : `Login as ${role === "admin" ? "Admin" : "Owner"}`}
           </button>
         </form>
-
-        <div className="demo-details">
-          <p>
-            <strong>Demo Accounts (after running backend seed)</strong>
-          </p>
-          <div className="demo-actions">
-            <button
-              type="button"
-              className="btn-outline"
-              onClick={() => fillDemo("user")}
-            >
-              Fill Owner Demo
-            </button>
-            <button
-              type="button"
-              className="btn-outline"
-              onClick={() => fillDemo("admin")}
-            >
-              Fill Admin Demo
-            </button>
-          </div>
-          <p>Owner: user@example.com / User@123</p>
-          <p>Admin: admin@example.com / Admin@123</p>
-        </div>
       </div>
     </div>
   );
