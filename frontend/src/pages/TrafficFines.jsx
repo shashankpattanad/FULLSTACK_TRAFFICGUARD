@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { Camera, Edit2, Plus, QrCode, Search } from "lucide-react";
 import api, { getAuthUser } from "../services/api";
+import EvidencePreview from "../components/EvidencePreview";
 
 const VIOLATION_AMOUNTS = {
   "No Helmet": 500,
@@ -340,40 +341,7 @@ function TrafficFines() {
           <div className="modal-card" onClick={(e) => e.stopPropagation()}>
             <h3>Demo Traffic Camera Evidence — {selectedEvidence.challanId}</h3>
             <div className="evidence-box">
-              <svg viewBox="0 0 360 180" className="evidence-svg">
-                <rect width="360" height="180" rx="10" fill="#0f172a" />
-                <rect x="20" y="130" width="320" height="28" fill="#334155" />
-                <line
-                  x1="30"
-                  y1="144"
-                  x2="330"
-                  y2="144"
-                  stroke="#facc15"
-                  strokeDasharray="16 12"
-                  strokeWidth="3"
-                />
-                <circle cx="315" cy="36" r="14" fill="#ef4444" />
-                <rect x="95" y="72" width="150" height="58" rx="12" fill="#38bdf8" />
-                <circle cx="130" cy="132" r="15" fill="#cbd5e1" />
-                <circle cx="215" cy="132" r="15" fill="#cbd5e1" />
-                <rect x="132" y="102" width="78" height="18" rx="3" fill="#ffffff" />
-                <text
-                  x="171"
-                  y="115"
-                  textAnchor="middle"
-                  fontSize="10"
-                  fontWeight="bold"
-                  fill="#0f172a"
-                >
-                  {selectedEvidence.vehicle?.registrationNumber || "DEMO PLATE"}
-                </text>
-                <text x="20" y="28" fontSize="11" fill="#86efac">
-                  CAM-04 • {selectedEvidence.location}
-                </text>
-                <text x="20" y="46" fontSize="11" fill="#f8fafc">
-                  {selectedEvidence.violationType} | ₹{selectedEvidence.fineAmount}
-                </text>
-              </svg>
+              <EvidencePreview challan={selectedEvidence} />
             </div>
             <p className="muted">
               Academic prototype camera snapshot for Challan{" "}
